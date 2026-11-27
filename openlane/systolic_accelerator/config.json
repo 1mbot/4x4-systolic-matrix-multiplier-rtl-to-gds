@@ -1,0 +1,20 @@
+{
+    "DESIGN_NAME": "systolic_accelerator",
+
+    "VERILOG_FILES": [
+        "dir::../../rtl/mac_pe.v",
+        "dir::../../rtl/systolic_array_4x4.v",
+        "dir::../../rtl/systolic_controller.v",
+        "dir::../../rtl/address_decoder.v",
+        "dir::../../rtl/input_skew.v",
+        "dir::../../rtl/output_buffer.v",
+        "dir::../../rtl/systolic_accelerator.v"
+    ],
+
+    "PDK": "sky130A",
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 10.0,
+
+    "FP_CORE_UTIL": 30,
+    "MAX_FANOUT_CONSTRAINT": 6
+}
