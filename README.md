@@ -58,15 +58,17 @@ This skewed injection schedule aligns the corresponding operands at PE(i,j), acc
 
 The testbench for the standalone systolic array demonstrates this input schedule.
 
-### Architecture and Implementation Reference
+### Architecture Reference and Acknowledgement
 
-The following repository was consulted as architectural context while learning about systolic arrays and TPU-style accelerator design:
+This project was developed with reference to William Zhang's [ECE298A-TPU repository](https://github.com/WilliamZhang20/ECE298A-TPU).
 
-**William Zhang — ECE298A TPU**
+The reference implementation was studied to understand the organization of processing elements and their interconnections in a systolic-array-based matrix multiplication accelerator. Its structural approach, including the two-dimensional PE mesh, horizontal and vertical operand propagation, and local multiply-accumulate processing, influenced the architecture developed in this project.
 
-https://github.com/WilliamZhang20/ECE298A-TPU
+Building on these concepts, this project implements a 4×4 output-stationary systolic array with signed INT8 operands, 32-bit accumulators, explicit enable control, and asynchronous active-low reset. The design was further developed with an integrated controller, input-skewing logic, memory-mapped interface, functional testbenches, and an RTL-to-GDS physical-design flow.
 
-This project is an independent educational implementation. The reference repository was used for architectural learning and context; its RTL was not copied into this project.
+The Verilog implementation was written for this project, while acknowledging the architectural influence of the referenced work.
+
+I thank William Zhang for making the ECE298A-TPU project publicly available as a learning resource.
 
 ## 3. Project Components
 
