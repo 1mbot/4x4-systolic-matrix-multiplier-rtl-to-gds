@@ -1,0 +1,91 @@
+name: Build 3D GDS Viewer
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'results/gds/systolic_accelerator.gds'
+      - '.github/workflows/gds-viewer.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Checkout GDS2glTF converter
+        uses: actions/checkout@v4
+        with:
+          repository: mbalestrini/GDS2glTF
+          path: GDS2glTF
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install converter dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r GDS2glTF/requirements.txt
+
+      - name: Convert GDS to glTF
+        run: |
+          python GDS2glTF/gds2gltf.py results/gds/systolic_accelerator.gds
+
+      - name: Prepare GitHub Pages site
+        run: |
+          mkdir -p site
+          cp results/gds/systolic_accelerator.gds.gltf site/
+
+          cat > site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>4x4 Systolic Accelerator - 3D GDS Viewer</title>
+          </head>
+          <body>
+            <p>Loading the 3D GDS viewer...</p>
+            <script>
+              const model = new URL(
+                "systolic_accelerator.gds.gltf",
+                window.location.href
+              ).href;
+
+              window.location.replace(
+                "https://gds-viewer.tinytapeout.com/?process=SKY130&model=" +
+                encodeURIComponent(model)
+              );
+            </script>
+          </body>
+          </html>
+          HTML
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
